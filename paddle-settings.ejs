@@ -1,0 +1,111 @@
+<%- include('../staff/__header', {title: 'Paddle'}) %>
+<% const c = paddle.config, saved = paddle.saved, cur = settings.currency || '$', ready = saved.apiKey && c.clientToken; %>
+<style>
+    .fsp { --fsp-border: var(--staffBorder, #3f4042); --fsp-muted: var(--staffGray, #b3b1b2); --fsp-panel: var(--navbg, #25272d); --fsp-bg: var(--bg, #1c1e24); --fsp-accent: var(--brightBlue, #00a6ff); }
+    .fsp code { background: rgba(255, 255, 255, 0.07); padding: 0.05rem 0.3rem; border-radius: 0.25rem; font-size: 0.8rem; }
+    .fsp-head { margin: 0.5rem 0 1rem; }
+    .fsp-head h2 { margin: 0; }
+    .fsp-intro { color: var(--fsp-muted); margin: 0.3rem 0 0; max-width: 48rem; }
+    .fsp-banner { padding: 0.75rem 1rem; border-radius: 0.6rem; margin-bottom: 1rem; border: 1px solid var(--orangeHover, #d17021); background: rgba(209, 112, 33, 0.12); }
+    .fsp-banner p { margin: 0; }
+    .fsp-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(10.5rem, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+    .fsp-tile { background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; padding: 0.9rem 1rem; min-width: 0; }
+    .fsp-tile h5 { margin: 0; color: var(--fsp-muted); font-weight: 500; font-size: 0.82rem; }
+    .fsp-tile strong { display: block; font-size: 1.6rem; line-height: 1.2; margin: 0.25rem 0 0.15rem; }
+    .fsp-tile small { color: var(--fsp-muted); font-size: 0.78rem; }
+    .fsp-tile-good { border-color: rgba(68, 209, 33, 0.45); background: rgba(68, 209, 33, 0.07); }
+    .fsp-tile-test { border-color: rgba(243, 212, 102, 0.45); background: rgba(243, 212, 102, 0.07); }
+    .fsp-card { background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; padding: 1.1rem 1.25rem; margin-bottom: 1rem; }
+    .fsp-card-head h3 { margin: 0; font-size: 1.05rem; }
+    .fsp-card-head p { margin: 0.2rem 0 0; color: var(--fsp-muted); font-size: 0.85rem; }
+    .fsp-field { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 0.4rem 1.5rem; align-items: center; padding: 0.85rem 0; border-top: 1px solid rgba(255, 255, 255, 0.06); }
+    .fsp-card-head + .fsp-field, .fsp-card-head + .fsp-steps { border-top: 0; margin-top: 0.4rem; }
+    .fsp-field label { display: block; font-weight: 600; font-size: 0.92rem; margin: 0; }
+    .fsp-help { margin: 0.15rem 0 0; color: var(--fsp-muted); font-size: 0.8rem; line-height: 1.4; }
+    .fsp input[type="text"], .fsp input[type="password"], .fsp select { margin: 0; width: 100%; }
+    .fsp-steps { list-style: none; margin: 0.4rem 0 0; padding: 0; display: grid; gap: 0.9rem; font-size: 0.88rem; }
+    .fsp-steps li { display: flex; gap: 0.75rem; align-items: flex-start; }
+    .fsp-steps li > b { flex: none; display: inline-flex; align-items: center; justify-content: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--staffAccentLight, #0c4c6e); font-size: 0.75rem; }
+    .fsp-steps li > div { flex: 1; min-width: 0; }
+    .fsp-steps p { margin: 0 0 0.4rem; }
+    .fsp-url { display: flex; gap: 0.4rem; align-items: center; }
+    .fsp .fsp-url input { font-family: ui-monospace, Menlo, monospace; font-size: 0.82rem; }
+    .fsp-url button.tableButton { width: auto; margin: 0; flex: none; display: inline-flex; align-items: center; gap: 0.35rem; cursor: pointer; padding: 0.45rem 0.75rem; }
+    .fsp-savebar { position: sticky; bottom: 0; z-index: 5; display: flex; align-items: center; justify-content: flex-end; gap: 0.75rem; padding: 0.75rem 1rem; background: var(--fsp-panel); border: 1px solid var(--fsp-border); border-radius: 0.8rem; }
+    .fsp-savebar span { color: var(--fsp-muted); font-size: 0.85rem; margin-right: auto; }
+    .fsp-savebar .buttonSmall { margin: 0; width: auto; }
+    @media (max-width: 900px) { .fsp-field { grid-template-columns: 1fr; } }
+</style>
+
+<div class="fsp">
+    <div class="fsp-head">
+        <h2>Paddle</h2>
+        <p class="fsp-intro">Paddle sells to your customers for you as the merchant of record, and handles sales tax, VAT and chargebacks.</p>
+    </div>
+
+    <div class="fsp-tiles">
+        <div class="fsp-tile <%= !ready ? '' : paddle.sandbox ? 'fsp-tile-test' : 'fsp-tile-good' %>"><h5>Mode</h5><strong><%= !ready ? 'Not set up' : paddle.sandbox ? 'Sandbox' : 'Live' %></strong><small><%= !ready ? 'Add your keys below' : paddle.sandbox ? 'Test payments only' : 'Taking real payments' %></small></div>
+        <div class="fsp-tile"><h5>Payments</h5><strong><%= paddle.month.count %></strong><small>In the last 30 days</small></div>
+        <div class="fsp-tile"><h5>Taken</h5><strong><%= cur %><%= Number(paddle.month.total).toFixed(2) %></strong><small>In the last 30 days</small></div>
+        <div class="fsp-tile"><h5>Paddle fees</h5><strong><%= cur %><%= Number(paddle.month.fees).toFixed(2) %></strong><small>In the last 30 days</small></div>
+    </div>
+
+    <% if(!ready) { %>
+        <div class="fsp-banner"><p><i class="fa-solid fa-triangle-exclamation"></i> Add your API key and client-side token to show Paddle at checkout.</p></div>
+    <% } %>
+
+    <form method="post" action="/backend/paddle/settings" autocomplete="off">
+        <section class="fsp-card">
+            <header class="fsp-card-head"><h3>API keys</h3><p>From <strong>Developer tools &gt; Authentication</strong> in Paddle. Saved keys aren't shown again, so leave a field blank to keep it.</p></header>
+            <div class="fsp-field">
+                <div><label for="fsp-key">API key</label><p class="fsp-help">Lets FaxStore create transactions in Paddle.</p></div>
+                <input type="password" id="fsp-key" name="apiKey" placeholder="<%= saved.apiKey ? 'Saved' : 'pdl_live_apikey_...' %>" autocomplete="new-password">
+            </div>
+            <div class="fsp-field">
+                <div><label for="fsp-token">Client-side token</label><p class="fsp-help">Opens Paddle's checkout. A token starting with <code>test_</code> uses Paddle's sandbox.</p></div>
+                <input type="text" id="fsp-token" name="clientToken" value="<%= c.clientToken %>" placeholder="live_...">
+            </div>
+            <div class="fsp-field">
+                <div><label for="fsp-secret">Webhook secret key</label><p class="fsp-help">From the notification destination in step 2 below. Checks payment updates really came from Paddle.</p></div>
+                <input type="password" id="fsp-secret" name="webhookSecret" placeholder="<%= saved.webhookSecret ? 'Saved' : 'pdl_ntfset_...' %>" autocomplete="new-password">
+            </div>
+        </section>
+
+        <section class="fsp-card">
+            <header class="fsp-card-head"><h3>Set up in Paddle</h3><p>Two settings in your Paddle dashboard so checkouts open and orders complete.</p></header>
+            <ol class="fsp-steps">
+                <li><b>1</b><div>
+                    <p>Under <strong>Checkout &gt; Checkout settings</strong>, set the default payment link to:</p>
+                    <div class="fsp-url"><input type="text" readonly value="<%= paddle.domain %>/paddle/pay"><button type="button" class="tableButton tableButtonBlue fsp-copy"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                </div></li>
+                <li><b>2</b><div>
+                    <p>Under <strong>Developer tools &gt; Notifications</strong>, add a destination for <code>transaction.paid</code> and <code>transaction.completed</code>:</p>
+                    <div class="fsp-url"><input type="text" readonly value="<%= paddle.domain %>/webhooks/paddle"><button type="button" class="tableButton tableButtonBlue fsp-copy"><i class="fa-solid fa-copy"></i> Copy</button></div>
+                </div></li>
+                <li><b>3</b><div><p>Paddle only allows digital products. If you charge sales tax in FaxStore, consider leaving it empty, as Paddle adds tax for you.</p></div></li>
+            </ol>
+        </section>
+
+        <section class="fsp-card">
+            <header class="fsp-card-head"><h3>Checkout</h3><p>What customers see when they pick Paddle.</p></header>
+            <div class="fsp-field">
+                <div><label for="fsp-label">Button label</label><p class="fsp-help">The text on the checkout button.</p></div>
+                <input type="text" id="fsp-label" name="label" value="<%= c.label %>" maxlength="60">
+            </div>
+            <div class="fsp-field">
+                <div><label for="fsp-tax">Tax category</label><p class="fsp-help">Paddle has to approve any category other than standard.</p></div>
+                <select id="fsp-tax" name="taxCategory">
+                    <% paddle.taxCategories.forEach(function(t) { %><option value="<%= t %>" <%= c.taxCategory === t ? 'selected' : '' %>><%= t.replace(/-/g, ' ').replace(/^./, l => l.toUpperCase()) %></option><% }); %>
+                </select>
+            </div>
+        </section>
+        <div class="fsp-savebar"><span>Only the store owner can see these settings.</span><button type="submit" class="buttonSmall buttonGreen"><i class="fa-solid fa-check"></i> Save settings</button></div>
+    </form>
+</div>
+<script>
+    document.querySelectorAll('.fsp-copy').forEach(b => b.addEventListener('click', () => navigator.clipboard.writeText(b.previousElementSibling.value).then(() => {
+        b.innerHTML = '<i class="fa-solid fa-check"></i> Copied';
+        setTimeout(() => b.innerHTML = '<i class="fa-solid fa-copy"></i> Copy', 1500);
+    })));
+</script>
+<%- include('../staff/__footer') %>

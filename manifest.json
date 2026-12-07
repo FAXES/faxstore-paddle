@@ -1,0 +1,17 @@
+{
+  "id": "paddle",
+  "name": "Paddle",
+  "author": "Weblutions",
+  "version": "1.0.0",
+  "min_faxstore_version": "3.4.0",
+  "backend": [
+    "paddle.js"
+  ],
+  "css": [],
+  "ejs": [
+    "paddle-pay.ejs",
+    "paddle-settings.ejs"
+  ],
+  "js": [],
+  "npm": []
+}

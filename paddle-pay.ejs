@@ -1,0 +1,95 @@
+<!DOCTYPE HTML>
+<html lang="en">
+	<%- include('../_header/'+siteInfo.posheader, {title: 'Checkout', img: null, siteInfo: siteInfo, userInfo: userInfo, onlyTitle: false, headDesc: null}); %>
+	<% const money = v => `${siteInfo.currency || '$'}${Number(v || 0).toFixed(2)}`; %>
+	<style>
+		.fsp-page { --fsp-accent: var(--accent, #0171d1); --fsp-panel: var(--extra1, #25272d); --fsp-line: var(--highlight, rgba(255, 255, 255, .17)); --fsp-muted: var(--gray, #b3b1b2); max-width: 34rem; margin: 2.5rem auto 0; padding: 0 1rem; box-sizing: border-box; }
+		.fsp-card { background: var(--fsp-panel); border: 1px solid var(--fsp-line); border-radius: 1rem; padding: 1.75rem; }
+		.fsp-card + .fsp-card { margin-top: 1rem; }
+		.fsp-head { display: flex; gap: 1rem; align-items: center; margin-bottom: 1.5rem; }
+		.fsp-icon { flex: none; width: 3.25rem; height: 3.25rem; border-radius: 0.85rem; display: flex; align-items: center; justify-content: center; font-size: 1.35rem; color: var(--fsp-accent); background: color-mix(in srgb, var(--fsp-accent) 16%, transparent); }
+		.fsp-head h1 { margin: 0; font-size: 1.45rem; line-height: 1.25; }
+		.fsp-head p { margin: 0.25rem 0 0; color: var(--fsp-muted); }
+		.fsp-amount { padding: 1rem 1.1rem; border-radius: 0.75rem; background: color-mix(in srgb, var(--fsp-accent) 8%, transparent); border: 1px solid color-mix(in srgb, var(--fsp-accent) 35%, transparent); }
+		.fsp-amount span { display: block; color: var(--fsp-muted); font-size: 0.85rem; }
+		.fsp-amount strong { display: block; font-size: 1.6rem; line-height: 1.3; }
+		.fsp-amount small { font-size: 0.85rem; color: var(--fsp-muted); font-weight: 500; }
+		.fsp-amount p { margin: 0.2rem 0 0; color: var(--fsp-muted); font-size: 0.82rem; }
+		.fsp-message { margin: 1rem 0 0; text-align: center; color: var(--fsp-muted); font-size: 0.92rem; }
+		.fsp-message:empty { display: none; }
+		.fsp-actions { display: grid; gap: 0.65rem; margin-top: 1.5rem; }
+		.fsp-btn { display: flex; align-items: center; justify-content: center; gap: 0.5rem; box-sizing: border-box; width: 100%; margin: 0; padding: 0.8rem 1.4rem; border-radius: 0.6rem; border: 1px solid transparent; background: var(--fsp-accent); color: #fff !important; font-family: inherit; font-weight: 600; font-size: 1rem; line-height: 1.3; text-decoration: none; cursor: pointer; transition: filter .15s ease, border-color .15s ease; }
+		.fsp-btn:hover { filter: brightness(1.1); }
+		.fsp-btn-ghost { background: transparent; border-color: var(--fsp-line); color: inherit !important; font-weight: 500; }
+		.fsp-btn-ghost:hover { filter: none; border-color: var(--fsp-muted); }
+		.fsp-note { display: flex; gap: 0.6rem; align-items: baseline; margin: 1.25rem 0 0; color: var(--fsp-muted); font-size: 0.85rem; }
+		.fsp-summary { padding: 1.1rem 1.75rem; }
+		.fsp-summary summary { display: flex; align-items: center; gap: 0.6rem; cursor: pointer; list-style: none; font-weight: 600; }
+		.fsp-summary summary::-webkit-details-marker { display: none; }
+		.fsp-summary summary small { margin-left: auto; color: var(--fsp-muted); font-weight: 500; }
+		.fsp-summary .fa-chevron-down { color: var(--fsp-muted); font-size: 0.8rem; transition: transform .15s ease; }
+		.fsp-summary[open] .fa-chevron-down { transform: rotate(180deg); }
+		.fsp-lines { list-style: none; margin: 1rem 0 0; padding: 0; }
+		.fsp-lines li, .fsp-totals div { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3rem 0; }
+		.fsp-totals { margin: 0.5rem 0 0; padding-top: 0.5rem; border-top: 1px solid var(--fsp-line); }
+		.fsp-totals dt { color: var(--fsp-muted); }
+		.fsp-totals dd { margin: 0; }
+		.fsp-totals .fsp-total { font-weight: 700; }
+		.fsp-totals .fsp-total dt { color: inherit; }
+		@media (max-width: 560px) { .fsp-card { padding: 1.25rem; } .fsp-summary { padding: 1rem 1.25rem; } }
+	</style>
+
+	<main class="fsp-page" id="paddle-pay" data-txn="<%= checkout.reference %>" data-token="<%= paddle.token %>" data-sandbox="<%= paddle.sandbox %>" data-return="<%= checkout.returnUrl %>">
+		<div class="fsp-card">
+			<div class="fsp-head">
+				<span class="fsp-icon"><i class="fa-solid fa-lock"></i></span>
+				<div>
+					<h1>Secure checkout</h1>
+					<p>Finish your payment in Paddle's secure checkout.</p>
+				</div>
+			</div>
+
+			<div class="fsp-amount">
+				<span>Total</span>
+				<strong><%= money(checkout.total) %> <small><%= checkout.currency %></small></strong>
+				<p>Sales tax or VAT may be added at checkout, depending on where you live.</p>
+			</div>
+
+			<p id="paddle-message" class="fsp-message">Opening the secure checkout...</p>
+			<div class="fsp-actions">
+				<button type="button" id="paddle-open" class="fsp-btn"><i class="fa-solid fa-lock"></i> Open checkout</button>
+				<a href="<%= checkout.cancelUrl %>" class="fsp-btn fsp-btn-ghost"><i class="fa-solid fa-arrow-left"></i> Back to my cart</a>
+			</div>
+			<p class="fsp-note"><i class="fa-solid fa-shield-halved"></i><span>Payments are processed by Paddle.com, our online reseller and merchant of record, who also handles tax and billing questions.</span></p>
+		</div>
+
+		<details class="fsp-card fsp-summary">
+			<summary>Order summary <small><%= checkout.items.length %> item<%= checkout.items.length === 1 ? '' : 's' %></small><i class="fa-solid fa-chevron-down"></i></summary>
+			<ul class="fsp-lines">
+				<% checkout.items.forEach(function(i) { %><li><span><%= i.name %></span><span><%= money(i.amount) %></span></li><% }); %>
+			</ul>
+			<dl class="fsp-totals">
+				<div><dt>Subtotal</dt><dd><%= money(checkout.subtotal) %></dd></div>
+				<% if(checkout.discount > 0) { %><div><dt>Discount<%= checkout.promo?.[0] ? ` (${checkout.promo[0]})` : '' %></dt><dd>-<%= money(checkout.discount) %></dd></div><% } %>
+				<% if(checkout.tax > 0) { %><div><dt>Tax</dt><dd><%= money(checkout.tax) %></dd></div><% } %>
+				<div class="fsp-total"><dt>Total</dt><dd><%= money(checkout.total) %> <%= checkout.currency %></dd></div>
+			</dl>
+		</details>
+	</main>
+	<script src="https://cdn.paddle.com/paddle/v2/paddle.js"></script>
+	<script>
+		(function() {
+			const d = document.getElementById('paddle-pay').dataset, message = document.getElementById('paddle-message');
+			if(!window.Paddle) return message.textContent = "The checkout couldn't load. Refresh the page or go back and pick another way to pay.";
+			if(d.sandbox === 'true') Paddle.Environment.set('sandbox');
+			const settings = {displayMode: 'overlay', successUrl: d.return};
+			// Paddle opens the checkout itself for the _ptxn in the address
+			Paddle.Initialize({token: d.token, checkout: {settings}, eventCallback: e => {
+				if(e.name === 'checkout.loaded') message.textContent = '';
+				if(e.name === 'checkout.closed') message.textContent = 'Checkout closed. Open it again when you are ready to pay.';
+			}});
+			document.getElementById('paddle-open').addEventListener('click', () => Paddle.Checkout.open({transactionId: d.txn, settings}));
+		})();
+	</script>
+	<%- include('../_footer/'+siteInfo.posfooter, {siteInfo: siteInfo, userInfo: userInfo}); %>
+</html>
